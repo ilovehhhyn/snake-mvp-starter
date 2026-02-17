@@ -1,0 +1,56 @@
+---
+# WORKSHOP QUICK DEPLOY - Snake Game on Akash Network
+# 
+# INSTRUCTIONS:
+# 1. Make sure you have Akash CLI installed and a wallet with AKT tokens
+# 2. Update the image name below if you built your own, OR use the workshop image
+# 3. Run: akash tx deployment create workshop-deploy.yaml --from YOUR_WALLET
+# 4. Accept a bid from a provider
+# 5. Get your URL and play!
+
+version: "2.0"
+
+services:
+  web:
+    # CHANGE THIS: Replace with your Docker Hub username and image
+    # Format: YOUR_USERNAME/snake-game:latest
+    # 
+    # For workshop demo, use the provided workshop image:
+    # image: workshop-snake/snake-game:latest
+    image: YOUR_DOCKERHUB_USERNAME/snake-game:latest
+    
+    expose:
+      - port: 8080
+        as: 80
+        to:
+          - global: true
+
+profiles:
+  compute:
+    web:
+      resources:
+        cpu:
+          units: 0.5        # Half a CPU core (good for small apps)
+        memory:
+          size: 512Mi       # 512 MB RAM
+        storage:
+          size: 512Mi       # 512 MB storage
+
+  placement:
+    akash:
+      attributes:
+        host: akash
+      signedBy:
+        anyOf:
+          - "akash1365yvmc4s7awdyj3n2sav7xfx76adc6dnmlx63"
+      pricing:
+        web:
+          denom: uakt
+          amount: 1000      # Max 0.001 AKT per block (~$0.01/month)
+                           # Increase if you don't get bids
+
+deployment:
+  web:
+    akash:
+      profile: web
+      count: 1
